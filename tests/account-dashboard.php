@@ -70,11 +70,11 @@ $endpoint = ''; $_GET = array( 'customer_id' => 999 );
 gstore_account_dashboard_orders(); check( end( $queries )['customer_id'] === 7 && end( $queries )['limit'] === 4, 'Scoped bounded query' );
 $counts = gstore_account_order_counts(); check( array( 'total' => 1, 'active' => 1, 'completed' => 0 ) === $counts && end( $queries )['customer_id'] === 7 && end( $queries )['limit'] === 1, 'Counts use customer-scoped HPOS queries' );
 $customer_id = 0; $count = count( $queries ); check( array() === gstore_account_dashboard_orders() && count( $queries ) === $count, 'Guest cannot query orders' ); $customer_id = 7;
-$stage_keys = array( 'processando_pagamento', 'pagamento_confirmado', 'aguardando_documentacao', 'processando_documentacao', 'preparando_entrega', 'enviado' );
+$stage_keys = array( 'processando_pagamento', 'pagamento_confirmado', 'aguardando_documentacao', 'processando_documentacao', 'documentacao_verificada', 'preparando_entrega', 'enviado' );
 foreach ( $stage_keys as $i => $stage ) {
 	$order->stage = $stage;
 	$p = gstore_account_order_progress( $order );
-	check( $p['show_timeline'] && $i === $p['index'] && array_keys( $p['stages'] ) === $stage_keys, 'Six ordered stages: ' . $stage );
+	check( $p['show_timeline'] && $i === $p['index'] && array_keys( $p['stages'] ) === $stage_keys, 'Seven ordered stages: ' . $stage );
 }
 $order->stage = 'documentacao_negada'; $p = gstore_account_order_progress( $order );
 check( 3 === $p['index'] && $p['rejected'] && 'Documentação negada' === $p['label'], 'Rejected document needs attention at review step' );

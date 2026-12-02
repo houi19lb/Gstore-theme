@@ -48,6 +48,7 @@ $stages = array(
 	'pagamento_confirmado'     => 'Pagamento Confirmado',
 	'aguardando_documentacao'  => 'Aguardando Documentação',
 	'processando_documentacao' => 'Verificando documentação',
+	'documentacao_verificada'  => 'Documentação verificada',
 	'preparando_entrega'       => 'Preparando Entrega',
 	'enviado'                  => 'Enviado',
 );
@@ -129,11 +130,13 @@ $can_upload_more = $total_docs_count < $max_docs;
 		?>
 	</div>
 
-	<p id="gstore-fulfillment-message" class="gstore-fulfillment-message<?php echo $documentation_rejected ? ' is-rejected' : ''; ?>" role="status" <?php echo ! in_array( $fulfillment_stage, array( 'processando_documentacao', 'documentacao_negada', 'preparando_entrega' ), true ) ? 'hidden' : ''; ?>>
+	<p id="gstore-fulfillment-message" class="gstore-fulfillment-message<?php echo $documentation_rejected ? ' is-rejected' : ''; ?>" role="status" <?php echo ! in_array( $fulfillment_stage, array( 'processando_documentacao', 'documentacao_negada', 'documentacao_verificada', 'preparando_entrega' ), true ) ? 'hidden' : ''; ?>>
 		<?php if ( $documentation_rejected ) : ?>
 			Sua documentação precisa de atenção. Confira abaixo os arquivos que precisam de correção. Entre em contato com o atendente se precisar de orientação.
 		<?php elseif ( 'processando_documentacao' === $fulfillment_stage ) : ?>
 			Recebemos seus documentos e estamos verificando a documentação. Você pode enviar os demais arquivos necessários abaixo.
+		<?php elseif ( 'documentacao_verificada' === $fulfillment_stage ) : ?>
+			Documentação verificada. Em breve iniciaremos a preparação do seu pedido.
 		<?php elseif ( 'preparando_entrega' === $fulfillment_stage ) : ?>
 			Documentação aprovada. Estamos preparando a entrega do seu pedido.
 		<?php endif; ?>

@@ -438,6 +438,7 @@
 			var messages = {
 				processando_documentacao: 'Recebemos seus documentos e estamos verificando a documentação. Você pode enviar os demais arquivos necessários abaixo.',
 				documentacao_negada: 'Sua documentação precisa de atenção. Confira abaixo os arquivos que precisam de correção. Entre em contato com o atendente se precisar de orientação.',
+				documentacao_verificada: 'Documentação verificada. Em breve iniciaremos a preparação do seu pedido.',
 				preparando_entrega: 'Documentação aprovada. Estamos preparando a entrega do seu pedido.'
 			};
 			message.textContent = messages[stage] || '';

@@ -90,6 +90,7 @@ function gstore_account_order_progress( $order ) {
 		'pagamento_confirmado' => __( 'Pagamento confirmado', 'gstore' ),
 		'aguardando_documentacao' => __( 'Aguardando documentação', 'gstore' ),
 		'processando_documentacao' => __( 'Processando documentação', 'gstore' ),
+		'documentacao_verificada' => __( 'Documentação verificada', 'gstore' ),
 		'preparando_entrega' => __( 'Preparando entrega', 'gstore' ),
 		'enviado' => __( 'Enviado', 'gstore' ),
 	);
@@ -120,12 +121,13 @@ function gstore_account_order_progress( $order ) {
 		'aguardando_documentacao' => __( 'Abra o pedido para consultar e enviar a documentação solicitada.', 'gstore' ),
 		'processando_documentacao' => __( 'Sua documentação está em análise. Consulte os arquivos e as orientações no pedido.', 'gstore' ),
 		'documentacao_negada' => __( 'Sua documentação precisa de atenção. Abra o pedido para ver a revisão e entre em contato com o atendimento.', 'gstore' ),
+		'documentacao_verificada' => __( 'Sua documentação foi verificada. Em breve iniciaremos a preparação do seu pedido.', 'gstore' ),
 		'preparando_entrega' => __( 'Seu pedido está sendo preparado para envio. Acompanhe os detalhes por aqui.', 'gstore' ),
 		'enviado' => __( 'Seu pedido foi enviado. Consulte os detalhes e o rastreamento disponível no pedido.', 'gstore' ),
 	);
 	$tone = gstore_account_order_tone( $order );
 	if ( ! $inactive ) {
-		$tone = array( 'documentacao_negada' => 'danger', 'aguardando_documentacao' => 'warning', 'processando_pagamento' => 'warning', 'pagamento_confirmado' => 'info', 'processando_documentacao' => 'info', 'preparando_entrega' => 'info', 'enviado' => 'success', 'pronto_retirada' => 'info', 'retirado' => 'success' )[ $stage ] ?? $tone;
+		$tone = array( 'documentacao_negada' => 'danger', 'aguardando_documentacao' => 'warning', 'processando_pagamento' => 'warning', 'pagamento_confirmado' => 'info', 'processando_documentacao' => 'info', 'documentacao_verificada' => 'info', 'preparando_entrega' => 'info', 'enviado' => 'success', 'pronto_retirada' => 'info', 'retirado' => 'success' )[ $stage ] ?? $tone;
 	}
 	return array(
 		'tone' => $tone,

@@ -215,6 +215,7 @@ if ( $has_orders ) :
                                     'aguardando_documentacao' => __( 'Aguardando envio', 'gstore' ),
                                     'processando_documentacao' => __( 'Em análise', 'gstore' ),
                                     'documentacao_negada' => __( 'Negada', 'gstore' ),
+                                    'documentacao_verificada' => __( 'Verificada', 'gstore' ),
                                 );
                                 if ( isset( $document_stage_labels[ $document_stage ] ) && ! in_array( $order->get_status(), array( 'cancelled', 'refunded', 'failed', 'completed' ), true ) ) : ?>
                                     <p class="gstore-orders-documentation<?php echo 'documentacao_negada' === $document_stage ? ' is-rejected' : ''; ?>"><a href="<?php echo esc_url( $order->get_view_order_url() ); ?>"><?php echo esc_html( $document_stage_labels[ $document_stage ] ); ?></a></p>
