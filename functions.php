@@ -7089,6 +7089,9 @@ function gstore_enqueue_scripts() {
 	);
 
 	// Config do quick action de atendimento (tema) para integrar com bridge do plugin/Chatwoot.
+	$quick_action = is_callable( array( '\GStore\Services\Chatwoot_Service', 'get_quick_action_frontend_config' ) )
+		? \GStore\Services\Chatwoot_Service::get_quick_action_frontend_config()
+		: array();
 	wp_localize_script(
 		'gstore-telegram-floating',
 		'gstoreSupportQuickAction',
@@ -7098,6 +7101,7 @@ function gstore_enqueue_scripts() {
 			'uiStrategy'          => 'A',
 			'siteContactMessage'  => gstore_get_site_contact_message(),
 			'siteTelegramMessage' => gstore_get_site_contact_message( false ),
+			'whatsappContactUrl'  => empty( $quick_action['whatsappUrl'] ) ? '' : gstore_add_site_contact_message_to_link( $quick_action['whatsappUrl'], 'whatsapp' ),
 			'texts'               => array(
 				'openSupport'      => __( 'Atendimento', 'gstore' ),
 				'openSupportShort' => __( 'Atendimento', 'gstore' ),
@@ -23818,8 +23822,58 @@ function gstore_add_site_contact_message_to_link( $url, $channel ) {
 		return $url;
 	}
 
-	return add_query_arg( 'text', rawurlencode( gstore_get_site_contact_message( 'whatsapp' === $channel ) ), $url );
+	$url = add_query_arg( 'text', rawurlencode( gstore_get_site_contact_message( 'whatsapp' === $channel ) ), $url );
+	if ( 'whatsapp' !== $channel || ! function_exists( 'gstore_partner_is_enabled' ) || ! gstore_partner_is_enabled() ) {
+		return $url;
+	}
+
+	// Resolve a indicação no clique para que o HTML em cache não contenha o nome de um revendedor.
+	return add_query_arg(
+		array(
+			'action'      => 'gstore_support_whatsapp',
+			'destination' => rawurlencode( $url ),
+			'signature'   => wp_hash( 'gstore_support_whatsapp|' . $url ),
+		),
+		admin_url( 'admin-post.php' )
+	);
 }
+
+/** Opens the signed support link using the visitor's existing partner referral, if any. */
+function gstore_redirect_support_whatsapp() {
+	$url       = isset( $_GET['destination'] ) && is_string( $_GET['destination'] ) ? wp_unslash( $_GET['destination'] ) : '';
+	$signature = isset( $_GET['signature'] ) && is_string( $_GET['signature'] ) ? wp_unslash( $_GET['signature'] ) : '';
+	if ( '' === $url || ! hash_equals( wp_hash( 'gstore_support_whatsapp|' . $url ), $signature ) ) {
+		wp_die( esc_html__( 'Link de atendimento inválido.', 'gstore' ), '', array( 'response' => 400 ) );
+	}
+
+	$slug = $_COOKIE['gstore_partner_ref'] ?? '';
+	if ( is_string( $slug ) && '' !== $slug && function_exists( 'gstore_partner_is_enabled' ) && gstore_partner_is_enabled() ) {
+		$partner = \GStore\Services\Partner_Program_Service::get_partner_by_slug( wp_unslash( $slug ) );
+		if ( $partner ) {
+			$name = sanitize_text_field( html_entity_decode( (string) $partner->display_name, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+			if ( '' === $name || is_email( $name ) ) {
+				$name = \GStore\Services\Partner_Program_Service::get_user_slug( $partner->ID );
+			}
+			parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $query );
+			$message = preg_replace_callback(
+				'/^Olá, (?:eu )?vim através do site/u',
+				static function () use ( $name ) {
+					return 'Olá, vim através do revendedor ' . $name;
+				},
+				$query['text'] ?? ''
+			);
+			if ( '' !== $name && is_string( $message ) && $message !== ( $query['text'] ?? '' ) ) {
+				$url = add_query_arg( 'text', rawurlencode( $message ), $url );
+			}
+		}
+	}
+
+	nocache_headers();
+	wp_redirect( $url );
+	exit;
+}
+add_action( 'admin_post_gstore_support_whatsapp', 'gstore_redirect_support_whatsapp' );
+add_action( 'admin_post_nopriv_gstore_support_whatsapp', 'gstore_redirect_support_whatsapp' );
 
 /** Catalogue mode is controlled by the GStore account administration plugin. */
 function gstore_basic_catalog_enabled() {

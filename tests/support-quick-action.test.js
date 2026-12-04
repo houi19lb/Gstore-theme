@@ -4,7 +4,10 @@ const path = require('path');
 const { JSDOM } = require('jsdom');
 const siteMessage = 'Olá, eu vim através do site e gostaria de mais informações.';
 
-test.each(['.js', '.min.js'])('floating support offers only WhatsApp and Telegram in both mode (%s)', (extension) => {
+const referralContactUrl = 'https://armastore.com.br/wp-admin/admin-post.php?action=gstore_support_whatsapp&destination=example&signature=example';
+const supportCases = ['.js', '.min.js'].flatMap((extension) => [[extension, ''], [extension, referralContactUrl]]);
+
+test.each(supportCases)('floating support opens WhatsApp and Telegram in both mode (%s, referral URL: %s)', (extension, whatsappContactUrl) => {
   const dom = new JSDOM('<div class="Gstore-top-bar__contacts"><a class="Gstore-top-bar__link" aria-label="Telegram" href="https://t.me/armastoreoficial">Telegram</a></div>', {
     url: 'https://armastore.com.br/',
     runScripts: 'outside-only',
@@ -13,6 +16,7 @@ test.each(['.js', '.min.js'])('floating support offers only WhatsApp and Telegra
   Object.defineProperty(window.document, 'readyState', { configurable: true, value: 'complete' });
   window.MutationObserver = class { observe() {} disconnect() {} };
   window.open = jest.fn();
+  window.gstoreSupportQuickAction = { whatsappContactUrl };
   window.gstoreChatwootBridgeConfig = {
     quickAction: {
       effectiveChannel: 'both',
@@ -32,12 +36,16 @@ test.each(['.js', '.min.js'])('floating support offers only WhatsApp and Telegra
   expect([...modal.querySelectorAll('[data-channel]')].map((item) => item.dataset.channel)).toEqual(['whatsapp', 'telegram']);
 
   modal.querySelector('[data-channel="whatsapp"]').click();
-  let opened = new URL(window.open.mock.lastCall[0]);
-  expect(opened.origin + opened.pathname).toBe('https://wa.me/555195150501');
-  expect(opened.searchParams.get('text')).toBe(siteMessage);
+  if (whatsappContactUrl) {
+    expect(window.open).toHaveBeenLastCalledWith(whatsappContactUrl, '_blank', 'noopener');
+  } else {
+    const opened = new URL(window.open.mock.lastCall[0]);
+    expect(opened.origin + opened.pathname).toBe('https://wa.me/555195150501');
+    expect(opened.searchParams.get('text')).toBe(siteMessage);
+  }
   window.document.querySelector('#gstore-support-float').click();
   modal.querySelector('[data-channel="telegram"]').click();
-  opened = new URL(window.open.mock.lastCall[0]);
+  const opened = new URL(window.open.mock.lastCall[0]);
   expect(opened.origin + opened.pathname).toBe('https://t.me/armastoreoficial');
   expect(opened.searchParams.get('text')).toBe(siteMessage);
   dom.window.close();

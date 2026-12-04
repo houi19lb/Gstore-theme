@@ -822,7 +822,7 @@
 
 	function handleSelectWhatsApp() {
 		var qa = getEffectiveQuickActionConfig();
-		var href = withSiteContactMessage(qa && qa.whatsappUrl, 'whatsapp');
+		var href = CONFIG.whatsappContactUrl || withSiteContactMessage(qa && qa.whatsappUrl, 'whatsapp');
 		if (!isValidHref(href)) return;
 		persistPreferredChannel(null);
 		closeSelectorModal(true);
