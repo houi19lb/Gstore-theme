@@ -432,11 +432,14 @@ body.gstore-support-quick-action-mounted [class*="woot-widget-bubble"] {
  * Proporcao 3:4; a base da imagem fica escondida atras do botao/caixa. */
 .Gstore-support-peek {
 	--gstore-support-peek-width: 120px;
+	/* Quanto a imagem sobe alem da borda de cima do botao. */
+	--gstore-support-peek-lift: 20px;
+	--gstore-support-peek-height: calc(var(--gstore-support-peek-width) * 4 / 3);
 	position: fixed;
 	top: 0;
 	left: 0;
 	width: var(--gstore-support-peek-width);
-	aspect-ratio: 3 / 4;
+	height: calc(var(--gstore-support-peek-height) + var(--gstore-support-peek-lift));
 	overflow: hidden;
 	z-index: 99998;
 	pointer-events: none;
@@ -460,6 +463,14 @@ body.gstore-support-quick-action-mounted [class*="woot-widget-bubble"] {
 }
 
 /* Subida lenta e suave, como se estivesse espiando. */
+.Gstore-support-peek img {
+	inset: auto;
+	top: 0;
+	left: 0;
+	height: var(--gstore-support-peek-height);
+	transform: translateY(calc(var(--gstore-support-peek-height) + var(--gstore-support-peek-lift) + 2px));
+}
+
 .Gstore-support-peek.is-peeking img {
 	transform: translateY(0);
 	transition: transform 3.2s cubic-bezier(0.3, 0.15, 0.25, 1);
@@ -491,6 +502,7 @@ body.drawer-open .Gstore-support-peek {
 @media (max-width: 768px) {
 	.Gstore-support-peek {
 		--gstore-support-peek-width: 96px;
+		--gstore-support-peek-lift: 16px;
 	}
 
 	.Gstore-support-modal__peek {
