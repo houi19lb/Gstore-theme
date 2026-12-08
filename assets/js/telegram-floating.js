@@ -20,6 +20,9 @@
 	var FLOAT_CLASS = 'Gstore-support-float';
 	var FLOAT_LEGACY_CLASS = 'Gstore-telegram-float';
 	var SELECTOR_MODAL_ID = 'gstore-support-selector-modal';
+	var PEEK_ID = 'gstore-support-peek';
+	var PEEK_CLASS = 'Gstore-support-peek';
+	var PEEK_ACTIVE_CLASS = 'is-peeking';
 	var CHAT_MODAL_ID = 'gstore-support-chat-modal';
 	var BODY_MODAL_CLASS = 'gstore-support-modal-open';
 	var BODY_CHAT_CLASS = 'gstore-support-chat-open';
@@ -480,6 +483,85 @@
 		return button;
 	}
 
+	function getPeekImageUrl() {
+		var qa = getEffectiveQuickActionConfig();
+		var url = qa && typeof qa.peekImageUrl === 'string' && qa.peekImageUrl ? qa.peekImageUrl : CONFIG.peekImageUrl;
+		return typeof url === 'string' && /^https?:\/\//i.test(url) ? url : '';
+	}
+
+	function escapeAttr(value) {
+		return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+	}
+
+	// Imagem surpresa: sobe por tras do botao no hover e "segura" a caixa do seletor.
+	function positionPeek() {
+		var peek = document.getElementById(PEEK_ID);
+		var button = document.getElementById(FLOAT_ID);
+		if (!peek || !button) return;
+		var rect = button.getBoundingClientRect();
+		if (!rect.width) return;
+		var width = peek.offsetWidth || 0;
+		var left = rect.left + (rect.width / 2) - (width / 2);
+		var maxLeft = Math.max(8, window.innerWidth - width - 8);
+		peek.style.left = Math.min(Math.max(8, left), maxLeft) + 'px';
+		peek.style.top = (rect.top + (rect.height / 2) - peek.offsetHeight) + 'px';
+	}
+
+	function setPeekActive(active) {
+		var peek = document.getElementById(PEEK_ID);
+		if (!peek) return;
+		if (active) positionPeek();
+		peek.classList.toggle(PEEK_ACTIVE_CLASS, !!active);
+	}
+
+	function ensurePeek() {
+		var url = getPeekImageUrl();
+		var peek = document.getElementById(PEEK_ID);
+		var panel = document.querySelector('#' + SELECTOR_MODAL_ID + ' .Gstore-support-modal__panel');
+		var panelPeek = panel ? panel.querySelector('.Gstore-support-modal__peek') : null;
+
+		if (!url) {
+			if (peek) peek.parentNode.removeChild(peek);
+			if (panelPeek) panelPeek.parentNode.removeChild(panelPeek);
+			return;
+		}
+
+		var imgHtml = '<img src="' + escapeAttr(url) + '" alt="" decoding="async" draggable="false">';
+		if (!peek) {
+			peek = document.createElement('div');
+			peek.id = PEEK_ID;
+			peek.className = PEEK_CLASS;
+			peek.setAttribute('aria-hidden', 'true');
+			peek.innerHTML = imgHtml;
+			document.body.appendChild(peek);
+
+			var button = document.getElementById(FLOAT_ID);
+			if (button && !button.__gstorePeekBound) {
+				button.__gstorePeekBound = true;
+				button.addEventListener('mouseenter', function () { setPeekActive(true); });
+				button.addEventListener('mouseleave', function () { setPeekActive(false); });
+				button.addEventListener('focus', function () { setPeekActive(true); });
+				button.addEventListener('blur', function () { setPeekActive(false); });
+				window.addEventListener('resize', positionPeek);
+			}
+		} else {
+			var currentImg = peek.querySelector('img');
+			if (currentImg && currentImg.getAttribute('src') !== url) currentImg.setAttribute('src', url);
+		}
+
+		if (panel && !panelPeek) {
+			panelPeek = document.createElement('div');
+			panelPeek.className = 'Gstore-support-modal__peek';
+			panelPeek.setAttribute('aria-hidden', 'true');
+			panelPeek.innerHTML = imgHtml;
+			panel.insertBefore(panelPeek, panel.firstChild);
+		} else if (panelPeek) {
+			var panelImg = panelPeek.querySelector('img');
+			if (panelImg && panelImg.getAttribute('src') !== url) panelImg.setAttribute('src', url);
+		}
+		if (panel) panel.classList.add('has-peek');
+	}
+
 	function ensureSelectorModal() {
 		var existing = document.getElementById(SELECTOR_MODAL_ID);
 		if (existing) return existing;
@@ -516,6 +598,7 @@
 
 		modal.addEventListener('click', onModalClick);
 		document.body.appendChild(modal);
+		ensurePeek();
 		return modal;
 	}
 
@@ -726,6 +809,7 @@
 		closeChatShellModal(true);
 		state.activeModal = 'selector';
 
+		setPeekActive(false);
 		modal.setAttribute('aria-hidden', 'false');
 		document.body.classList.add(BODY_MODAL_CLASS);
 		updateSelectorChatOptionStatus();
@@ -1210,6 +1294,7 @@
 		}
 		ensureSelectorModal();
 		ensureChatShellModal();
+		ensurePeek();
 
 		observeChatwootWidgetState();
 		observeAgeModalState();
@@ -1255,6 +1340,7 @@
 		bindChatwootBrandingCleanup();
 		window.addEventListener('gstore:support-config-ready', function () {
 			syncQuickActionConfigFromBridge();
+			if (document.getElementById(FLOAT_ID)) ensurePeek();
 			setChatReady(detectChatReady());
 			updateSelectorChatOptionStatus();
 			updateQuickActionPresentation();

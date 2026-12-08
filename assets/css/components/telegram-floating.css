@@ -428,6 +428,80 @@ body.gstore-support-quick-action-mounted [class*="woot-widget-bubble"] {
 	display: none !important;
 }
 
+/* Imagem surpresa (configurada no admin em Loja > Chat > Quick Action).
+ * Proporcao 3:4; a base da imagem fica escondida atras do botao/caixa. */
+.Gstore-support-peek {
+	--gstore-support-peek-width: 120px;
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: var(--gstore-support-peek-width);
+	aspect-ratio: 3 / 4;
+	overflow: hidden;
+	z-index: 99998;
+	pointer-events: none;
+}
+
+.Gstore-support-peek img,
+.Gstore-support-modal__peek img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	object-position: center bottom;
+	transform: translateY(102%);
+	transition: transform 1.4s cubic-bezier(0.22, 0.8, 0.3, 1);
+	user-select: none;
+}
+
+.Gstore-support-peek.is-peeking img {
+	transform: translateY(0);
+}
+
+.Gstore-support-modal__peek {
+	position: absolute;
+	bottom: 100%;
+	left: 28px;
+	width: 132px;
+	aspect-ratio: 3 / 4;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.Gstore-support-modal__peek img {
+	transition-duration: 0.9s;
+	transition-delay: 0.08s;
+}
+
+.Gstore-support-modal[aria-hidden="false"] .Gstore-support-modal__peek img {
+	transform: translateY(0);
+}
+
+body.gstore-support-modal-open .Gstore-support-peek,
+body.gstore-support-chat-open .Gstore-support-peek,
+body.drawer-open .Gstore-support-peek {
+	visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.Gstore-support-peek img,
+	.Gstore-support-modal__peek img {
+		transition: none;
+	}
+}
+
+@media (max-width: 768px) {
+	.Gstore-support-peek {
+		--gstore-support-peek-width: 96px;
+	}
+
+	.Gstore-support-modal__peek {
+		left: 20px;
+		width: 108px;
+	}
+}
+
 @media (max-width: 768px) {
 	body.gstore-chatwoot-widget-open {
 		overflow: hidden;
@@ -527,6 +601,7 @@ body.gstore-support-quick-action-mounted [class*="woot-widget-bubble"] {
 @media print {
 	.Gstore-support-float,
 	.Gstore-telegram-float,
+	.Gstore-support-peek,
 	.Gstore-support-modal,
 	.Gstore-support-chat-shell {
 		display: none !important;

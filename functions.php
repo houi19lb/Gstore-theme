@@ -7102,6 +7102,7 @@ function gstore_enqueue_scripts() {
 			'siteContactMessage'  => gstore_get_site_contact_message(),
 			'siteTelegramMessage' => gstore_get_site_contact_message( false ),
 			'whatsappContactUrl'  => empty( $quick_action['whatsappUrl'] ) ? '' : gstore_add_site_contact_message_to_link( $quick_action['whatsappUrl'], 'whatsapp' ),
+			'peekImageUrl'        => empty( $quick_action['peekImageUrl'] ) ? '' : esc_url_raw( $quick_action['peekImageUrl'] ),
 			'texts'               => array(
 				'openSupport'      => __( 'Atendimento', 'gstore' ),
 				'openSupportShort' => __( 'Atendimento', 'gstore' ),
