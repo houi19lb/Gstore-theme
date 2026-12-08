@@ -478,11 +478,11 @@ body.gstore-support-quick-action-mounted [class*="woot-widget-bubble"] {
 }
 
 .Gstore-support-modal__peek {
-	/* Quanto a imagem desce sobre a borda da caixa (maos apoiadas nela). */
-	--gstore-support-modal-peek-overlap: 18px;
+	/* A imagem sai de tras da borda de cima da caixa e para com esta
+	 * parte de baixo ainda escondida atras dela. */
+	--gstore-support-modal-peek-sink: 18px;
 	position: absolute;
-	bottom: calc(100% - var(--gstore-support-modal-peek-overlap));
-	z-index: 2;
+	bottom: 100%;
 	left: 28px;
 	width: 132px;
 	aspect-ratio: 3 / 4;
@@ -491,7 +491,7 @@ body.gstore-support-quick-action-mounted [class*="woot-widget-bubble"] {
 }
 
 .Gstore-support-modal[aria-hidden="false"] .Gstore-support-modal__peek img {
-	transform: translateY(0);
+	transform: translateY(var(--gstore-support-modal-peek-sink));
 	transition: transform 2.6s cubic-bezier(0.3, 0.15, 0.25, 1) 0.2s;
 	transition-duration: 2.6s !important;
 }
@@ -509,7 +509,7 @@ body.drawer-open .Gstore-support-peek {
 	}
 
 	.Gstore-support-modal__peek {
-		--gstore-support-modal-peek-overlap: 14px;
+		--gstore-support-modal-peek-sink: 14px;
 		left: 20px;
 		width: 108px;
 	}
