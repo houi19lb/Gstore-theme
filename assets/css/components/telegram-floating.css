@@ -451,12 +451,15 @@ body.gstore-support-quick-action-mounted [class*="woot-widget-bubble"] {
 	object-fit: contain;
 	object-position: center bottom;
 	transform: translateY(102%);
-	transition: transform 1.4s cubic-bezier(0.22, 0.8, 0.3, 1);
+	/* Descida (ao sair) um pouco mais rapida que a subida. */
+	transition: transform 0.8s ease-in;
 	user-select: none;
 }
 
+/* Subida lenta e suave, como se estivesse espiando. */
 .Gstore-support-peek.is-peeking img {
 	transform: translateY(0);
+	transition: transform 3.2s cubic-bezier(0.3, 0.15, 0.25, 1);
 }
 
 .Gstore-support-modal__peek {
@@ -469,26 +472,15 @@ body.gstore-support-quick-action-mounted [class*="woot-widget-bubble"] {
 	pointer-events: none;
 }
 
-.Gstore-support-modal__peek img {
-	transition-duration: 0.9s;
-	transition-delay: 0.08s;
-}
-
 .Gstore-support-modal[aria-hidden="false"] .Gstore-support-modal__peek img {
 	transform: translateY(0);
+	transition: transform 2.6s cubic-bezier(0.3, 0.15, 0.25, 1) 0.2s;
 }
 
 body.gstore-support-modal-open .Gstore-support-peek,
 body.gstore-support-chat-open .Gstore-support-peek,
 body.drawer-open .Gstore-support-peek {
 	visibility: hidden;
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.Gstore-support-peek img,
-	.Gstore-support-modal__peek img {
-		transition: none;
-	}
 }
 
 @media (max-width: 768px) {
