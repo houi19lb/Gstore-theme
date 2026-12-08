@@ -451,8 +451,11 @@ body.gstore-support-quick-action-mounted [class*="woot-widget-bubble"] {
 	object-fit: contain;
 	object-position: center bottom;
 	transform: translateY(102%);
-	/* Descida (ao sair) um pouco mais rapida que a subida. */
+	/* Descida (ao sair) um pouco mais rapida que a subida.
+	 * !important na duracao: base.css zera todas as transicoes com
+	 * prefers-reduced-motion, e aqui a subida lenta e o proprio efeito. */
 	transition: transform 0.8s ease-in;
+	transition-duration: 0.8s !important;
 	user-select: none;
 }
 
@@ -460,6 +463,7 @@ body.gstore-support-quick-action-mounted [class*="woot-widget-bubble"] {
 .Gstore-support-peek.is-peeking img {
 	transform: translateY(0);
 	transition: transform 3.2s cubic-bezier(0.3, 0.15, 0.25, 1);
+	transition-duration: 3.2s !important;
 }
 
 .Gstore-support-modal__peek {
@@ -475,6 +479,7 @@ body.gstore-support-quick-action-mounted [class*="woot-widget-bubble"] {
 .Gstore-support-modal[aria-hidden="false"] .Gstore-support-modal__peek img {
 	transform: translateY(0);
 	transition: transform 2.6s cubic-bezier(0.3, 0.15, 0.25, 1) 0.2s;
+	transition-duration: 2.6s !important;
 }
 
 body.gstore-support-modal-open .Gstore-support-peek,
