@@ -1301,7 +1301,10 @@ body:has(.Gstore-flash-sale-page) .wp-site-blocks > .wp-block-group:not(header):
     color: #ffc438;
   }
 
-  .gstore-flash-sale-section .Gstore-products-carousel__button:hover:not([disabled]) { background: #171a1d; }
+  .gstore-flash-sale-section .Gstore-products-carousel__button { --gstore-carousel-ink: #ffc438; background: transparent; }
+  .gstore-flash-sale-section .Gstore-products-carousel__button:active:not([disabled]) { background: #ffc438; color: #101214; }
+  .gstore-flash-sale-section .Gstore-products-carousel__dot { background: rgba(255, 255, 255, .25); }
+  .gstore-flash-sale-section .Gstore-products-carousel__dot.is-active { background: #ffc438; }
   .gstore-flash-sale-heading {
     display: grid;
     grid-template-areas: "intro live" "clock clock";

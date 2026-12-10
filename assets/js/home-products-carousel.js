@@ -176,7 +176,12 @@
 		const controlsContainer = document.createElement('div');
 		controlsContainer.className = 'Gstore-products-carousel__controls';
 		controlsContainer.setAttribute('aria-label', 'Controles de navegação do carrossel');
+		const dotsContainer = document.createElement('div');
+		dotsContainer.className = 'Gstore-products-carousel__dots';
+		dotsContainer.setAttribute('aria-hidden', 'true');
+
 		controlsContainer.appendChild(prevButton);
+		controlsContainer.appendChild(dotsContainer);
 		controlsContainer.appendChild(nextButton);
 
 		grid.appendChild(controlsContainer);
@@ -216,19 +221,51 @@
 				return;
 			}
 
-			const referenceSlide = viewport.querySelector(SLIDE_SELECTOR);
-			const slideWidth = referenceSlide ? referenceSlide.getBoundingClientRect().width : viewport.clientWidth;
-			const scrollAmount = direction * (slideWidth + getGap(list));
-			viewport.scrollBy({
-				left: scrollAmount,
+			// Vai para a posição exata do próximo/anterior (não acumula erro de snap).
+			const step = getStepWidth();
+			const maxScroll = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+			const currentIndex = Math.round(viewport.scrollLeft / step);
+			const target = Math.min(maxScroll, Math.max(0, (currentIndex + direction) * step));
+			viewport.scrollTo({
+				left: target,
 				behavior: 'smooth',
 			});
+		}
+
+		function getStepWidth() {
+			const referenceSlide = viewport.querySelector(SLIDE_SELECTOR);
+			const slideWidth = referenceSlide ? referenceSlide.getBoundingClientRect().width : viewport.clientWidth;
+			return Math.max(1, slideWidth + getGap(list));
+		}
+
+		// Uma bolinha por posição de rolagem (até o slide "Ver mais" no fim).
+		function updateDots() {
+			const maxScroll = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+			const step = getStepWidth();
+			const pageCount = maxScroll > 1 ? Math.ceil((maxScroll - 1) / step) + 1 : 1;
+			const atEnd = viewport.scrollLeft >= maxScroll - 1;
+			const activeIndex = atEnd ? pageCount - 1 : Math.min(pageCount - 1, Math.round(viewport.scrollLeft / step));
+
+			if (dotsContainer.childElementCount !== pageCount) {
+				dotsContainer.textContent = '';
+				for (let i = 0; i < pageCount; i++) {
+					const dot = document.createElement('span');
+					dot.className = 'Gstore-products-carousel__dot';
+					dotsContainer.appendChild(dot);
+				}
+			}
+
+			Array.prototype.forEach.call(dotsContainer.children, function (dot, index) {
+				dot.classList.toggle('is-active', index === activeIndex);
+			});
+			dotsContainer.hidden = pageCount < 2;
 		}
 
 		function updateButtonsState() {
 			const maxScrollLeft = viewport.scrollWidth - viewport.clientWidth - 1;
 			prevButton.disabled = viewport.scrollLeft <= 0;
 			nextButton.disabled = viewport.scrollLeft >= maxScrollLeft;
+			updateDots();
 		}
 
 		prevButton.addEventListener('click', function () {
@@ -239,8 +276,14 @@
 			scrollByStep(1);
 		});
 
-		viewport.addEventListener('scroll', updateButtonsState);
+		viewport.addEventListener('scroll', updateButtonsState, { passive: true });
 		window.addEventListener('resize', updateButtonsState);
+
+		// Recalcula quando o slide "Ver mais" entra/sai ou produtos chegam via AJAX.
+		if (window.MutationObserver) {
+			new MutationObserver(updateButtonsState).observe(list, { childList: true });
+		}
+
 		updateButtonsState();
 	}
 

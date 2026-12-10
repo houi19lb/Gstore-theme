@@ -61,43 +61,81 @@
 	display: flex;
 	justify-content: center;
 	align-items: center;
-	gap: var(--gstore-spacing-3, 12px);
+	gap: 16px;
 	padding: var(--gstore-spacing-2, 8px) 0;
 	width: 100%;
 }
 
 .Gstore-products-carousel__button {
+	--gstore-carousel-ink: var(--gstore-color-brand-primary, #0a0a0a);
 	position: relative;
-	width: 40px;
-	height: 40px;
+	width: 32px;
+	height: 32px;
+	padding: 0;
 	border-radius: 999px;
-	border: 1px solid var(--gstore-color-border, #e0e0e0);
-	background: rgba(255, 255, 255, 0.95);
-	backdrop-filter: blur(8px);
-	color: var(--gstore-color-text-primary, #111);
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+	border: 1.5px solid var(--gstore-carousel-ink);
+	background: transparent;
+	color: var(--gstore-carousel-ink);
+	box-shadow: none;
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	font-size: 13px;
 	cursor: pointer;
-	transition: all 0.2s ease;
+	transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
 	flex-shrink: 0;
+	-webkit-tap-highlight-color: transparent;
 }
 
-.Gstore-products-carousel__button:hover:not([disabled]) {
-	transform: scale(1.1);
-	background: rgba(255, 255, 255, 1);
-	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
+/* No toque o :hover "gruda"; preenchimento só no toque ativo ou mouse real */
 .Gstore-products-carousel__button:active:not([disabled]) {
-	transform: scale(0.95);
+	background: var(--gstore-carousel-ink);
+	color: #fff;
+}
+
+@media (hover: hover) {
+	.Gstore-products-carousel__button:hover:not([disabled]) {
+		background: var(--gstore-carousel-ink);
+		color: #fff;
+	}
+}
+
+.Gstore-products-carousel__button:focus-visible {
+	outline: 2px solid var(--gstore-carousel-ink);
+	outline-offset: 2px;
 }
 
 .Gstore-products-carousel__button[disabled] {
 	opacity: 0.3;
 	pointer-events: none;
 	cursor: not-allowed;
+}
+
+/* Bolinhas de paginação entre as setas */
+.Gstore-products-carousel__dots {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+
+.Gstore-products-carousel__dots[hidden] {
+	display: none;
+}
+
+.Gstore-products-carousel__dot {
+	display: block;
+	width: 6px;
+	height: 6px;
+	border-radius: 999px;
+	background: var(--gstore-color-border, #d4d4d4);
+	flex-shrink: 0;
+	transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.Gstore-products-carousel__dot.is-active {
+	width: 22px;
+	background: var(--gstore-color-brand-primary, #0a0a0a);
 }
 
 .Gstore-products-carousel__button--prev,
