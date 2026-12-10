@@ -19,6 +19,58 @@
 
 	let activeCategorySlug = '';
 
+	// Esconderijo: imagem surpresa quando o produto secreto esta nos favoritos.
+	const peekCfg = window.gstoreFavoritesPeek || {};
+	const peekProductId = String(peekCfg.productId || '').trim();
+	const peekImageUrl = /^https?:\/\//i.test(String(peekCfg.imageUrl || '')) ? String(peekCfg.imageUrl) : '';
+	const peekText = String(peekCfg.text || '').trim();
+
+	function getPeekHost() {
+		return document.querySelector('.Gstore-catalog-header') || root.parentElement;
+	}
+
+	function updatePeek(ids) {
+		if (!peekProductId || !peekImageUrl) return;
+		const host = getPeekHost();
+		if (!host) return;
+		const show = Array.isArray(ids) && ids.map(String).includes(peekProductId);
+		let peek = host.querySelector('.Gstore-favorites-peek');
+
+		if (!show) {
+			if (peek) peek.classList.remove('is-visible');
+			return;
+		}
+
+		if (!peek) {
+			peek = document.createElement('div');
+			peek.className = 'Gstore-favorites-peek';
+			peek.setAttribute('aria-hidden', 'true');
+
+			const clip = document.createElement('div');
+			clip.className = 'Gstore-favorites-peek__clip';
+			const img = document.createElement('img');
+			img.src = peekImageUrl;
+			img.alt = '';
+			img.decoding = 'async';
+			img.draggable = false;
+			clip.appendChild(img);
+			peek.appendChild(clip);
+
+			if (peekText) {
+				const bubble = document.createElement('div');
+				bubble.className = 'Gstore-favorites-peek__bubble';
+				bubble.textContent = peekText;
+				peek.appendChild(bubble);
+			}
+			host.appendChild(peek);
+		}
+
+		// Dois frames para a transicao comecar do estado escondido.
+		window.requestAnimationFrame(() => {
+			window.requestAnimationFrame(() => peek.classList.add('is-visible'));
+		});
+	}
+
 	function renderLoading() {
 		root.innerHTML = '<div class="Gstore-favorites__loading">Carregando seus favoritos…</div>';
 	}
@@ -140,6 +192,8 @@
 		} catch (e) {
 			ids = [];
 		}
+
+		updatePeek(ids);
 
 		if (!Array.isArray(ids) || ids.length === 0) {
 			renderEmpty();

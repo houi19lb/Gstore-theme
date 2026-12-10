@@ -7362,6 +7362,23 @@ function gstore_enqueue_scripts() {
 				$favorites_page_js_version,
 				true
 			);
+
+			// Esconderijo nos favoritos (configurado no plugin em Loja > Chat).
+			$favorites_peek = is_callable( array( '\GStore\Services\Favorites_Peek_Service', 'get_frontend_config' ) )
+				? \GStore\Services\Favorites_Peek_Service::get_frontend_config()
+				: array();
+			if ( ! empty( $favorites_peek['imageUrl'] ) && ! empty( $favorites_peek['productId'] ) ) {
+				gstore_enqueue_theme_style( 'gstore-favorites-peek-css', 'assets/css/components/favorites-peek.css', array(), wp_get_theme()->get( 'Version' ) );
+				wp_localize_script(
+					'gstore-favorites-page',
+					'gstoreFavoritesPeek',
+					array(
+						'imageUrl'  => esc_url_raw( $favorites_peek['imageUrl'] ),
+						'productId' => (string) absint( $favorites_peek['productId'] ),
+						'text'      => sanitize_text_field( (string) ( $favorites_peek['text'] ?? '' ) ),
+					)
+				);
+			}
 		}
 
 		// Script da página informativo (pós-venda)
