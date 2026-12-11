@@ -10,7 +10,7 @@
 	--gstore-favorites-peek-width: 120px;
 	--gstore-favorites-peek-height: calc(var(--gstore-favorites-peek-width) * 4 / 3);
 	/* Parte de baixo que continua escondida atras da linha do titulo. */
-	--gstore-favorites-peek-sink: 14px;
+	--gstore-favorites-peek-sink: 4px;
 	position: absolute;
 	left: 50%;
 	bottom: 100%;
@@ -49,9 +49,12 @@
 }
 
 .Gstore-favorites-peek__bubble {
+	/* Balao a direita da cabeca; width max-content evita que ele
+	 * encolha e quebre o texto letra por letra. */
 	position: absolute;
 	top: 12%;
-	right: calc(100% - 6px);
+	left: calc(100% - 6px);
+	width: max-content;
 	max-width: 180px;
 	padding: 8px 12px;
 	border: 1px solid var(--gstore-color-border-card, #d1d5db);
@@ -66,7 +69,7 @@
 	white-space: normal;
 	opacity: 0;
 	transform: translateY(6px) scale(0.9);
-	transform-origin: right center;
+	transform-origin: left center;
 	transition: opacity 0.2s ease, transform 0.2s ease;
 	transition-duration: 0.2s !important;
 }
@@ -75,14 +78,14 @@
 	content: '';
 	position: absolute;
 	top: 50%;
-	right: -6px;
+	left: -6px;
 	width: 10px;
 	height: 10px;
 	margin-top: -5px;
 	border-top: 1px solid var(--gstore-color-border-card, #d1d5db);
 	border-right: 1px solid var(--gstore-color-border-card, #d1d5db);
 	background: inherit;
-	transform: rotate(45deg);
+	transform: rotate(-135deg);
 }
 
 .Gstore-favorites-peek.is-visible .Gstore-favorites-peek__bubble {
@@ -96,13 +99,12 @@
 @media (max-width: 768px) {
 	.Gstore-favorites-peek {
 		--gstore-favorites-peek-width: 92px;
-		--gstore-favorites-peek-sink: 10px;
+		--gstore-favorites-peek-sink: 3px;
 	}
 
 	/* Cards estreitos no celular: o balao vai para cima da cabeca. */
 	.Gstore-favorites-peek__bubble {
 		top: auto;
-		right: auto;
 		bottom: calc(100% + 8px);
 		left: 50%;
 		width: max-content;
