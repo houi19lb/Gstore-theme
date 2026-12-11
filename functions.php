@@ -7364,20 +7364,10 @@ function gstore_enqueue_scripts() {
 			);
 
 			// Esconderijo nos favoritos (configurado no plugin em Loja > Chat).
-			$favorites_peek = is_callable( array( '\GStore\Services\Favorites_Peek_Service', 'get_frontend_config' ) )
-				? \GStore\Services\Favorites_Peek_Service::get_frontend_config()
-				: array();
-			if ( ! empty( $favorites_peek['imageUrl'] ) && ! empty( $favorites_peek['productId'] ) ) {
+			// So o CSS vai na pagina; produto, imagem e texto so chegam pelo
+			// AJAX de renderizacao quando o cliente realmente favoritou o produto.
+			if ( gstore_favorites_peek_config() ) {
 				gstore_enqueue_theme_style( 'gstore-favorites-peek-css', 'assets/css/components/favorites-peek.css', array(), wp_get_theme()->get( 'Version' ) );
-				wp_localize_script(
-					'gstore-favorites-page',
-					'gstoreFavoritesPeek',
-					array(
-						'imageUrl'  => esc_url_raw( $favorites_peek['imageUrl'] ),
-						'productId' => (string) absint( $favorites_peek['productId'] ),
-						'text'      => sanitize_text_field( (string) ( $favorites_peek['text'] ?? '' ) ),
-					)
-				);
 			}
 		}
 
@@ -7890,6 +7880,56 @@ function gstore_ajax_favorites_merge() {
 add_action( 'wp_ajax_gstore_favorites_merge', 'gstore_ajax_favorites_merge' );
 
 /**
+ * Config do esconderijo nos favoritos vinda do plugin (vazia se desligado).
+ *
+ * @return array
+ */
+function gstore_favorites_peek_config() {
+	if ( ! is_callable( array( '\GStore\Services\Favorites_Peek_Service', 'get_frontend_config' ) ) ) {
+		return array();
+	}
+	$config = \GStore\Services\Favorites_Peek_Service::get_frontend_config();
+	if ( empty( $config['imageUrl'] ) || empty( $config['productId'] ) ) {
+		return array();
+	}
+	return $config;
+}
+
+/**
+ * Dados do esconderijo para esta lista de favoritos, decididos no servidor.
+ *
+ * O produto secreto nunca vai para o codigo da pagina: so e revelado aqui,
+ * e so quando ele esta entre os favoritos renderizados. Listas grandes nao
+ * revelam nada, para nao dar para descobrir o produto mandando o catalogo
+ * inteiro de uma vez.
+ *
+ * @param int[] $rendered_ids IDs de produtos que vieram na lista renderizada.
+ * @return array|null
+ */
+function gstore_favorites_peek_for_ids( $rendered_ids ) {
+	$config = gstore_favorites_peek_config();
+	if ( ! $config ) {
+		return null;
+	}
+
+	$max_ids = (int) apply_filters( 'gstore_favorites_peek_max_ids', 30 );
+	if ( count( $rendered_ids ) > $max_ids ) {
+		return null;
+	}
+
+	$secret_id = absint( $config['productId'] );
+	if ( ! $secret_id || ! in_array( $secret_id, array_map( 'absint', $rendered_ids ), true ) ) {
+		return null;
+	}
+
+	return array(
+		'productId' => (string) $secret_id,
+		'imageUrl'  => esc_url_raw( $config['imageUrl'] ),
+		'text'      => sanitize_text_field( (string) ( $config['text'] ?? '' ) ),
+	);
+}
+
+/**
  * Renderiza lista de favoritos em HTML.
  * - Logado: se não vier ids, usa user meta.
  * - Deslogado: usa ids enviados.
@@ -7927,6 +7967,7 @@ function gstore_ajax_favorites_render() {
 	);
 
 	$q = new WP_Query( $args );
+	$rendered_ids = array_map( 'absint', wp_list_pluck( $q->posts, 'ID' ) );
 
 	ob_start();
 	wc_set_loop_prop( 'columns', 3 );
@@ -7941,12 +7982,16 @@ function gstore_ajax_favorites_render() {
 	wp_reset_postdata();
 	$html = (string) ob_get_clean();
 
-	wp_send_json_success(
-		array(
-			'html' => $html,
-			'ids'  => array_map( 'strval', $ids ),
-		)
+	$response = array(
+		'html' => $html,
+		'ids'  => array_map( 'strval', $ids ),
 	);
+	$peek = gstore_favorites_peek_for_ids( $rendered_ids );
+	if ( $peek ) {
+		$response['peek'] = $peek;
+	}
+
+	wp_send_json_success( $response );
 }
 add_action( 'wp_ajax_gstore_favorites_render', 'gstore_ajax_favorites_render' );
 add_action( 'wp_ajax_nopriv_gstore_favorites_render', 'gstore_ajax_favorites_render' );

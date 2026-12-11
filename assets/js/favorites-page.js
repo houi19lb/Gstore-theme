@@ -19,21 +19,17 @@
 
 	let activeCategorySlug = '';
 
-	// Esconderijo: imagem surpresa quando o produto secreto esta nos favoritos.
-	const peekCfg = window.gstoreFavoritesPeek || {};
-	const peekProductId = String(peekCfg.productId || '').trim();
-	const peekImageUrl = /^https?:\/\//i.test(String(peekCfg.imageUrl || '')) ? String(peekCfg.imageUrl) : '';
-	const peekText = String(peekCfg.text || '').trim();
-
-	// A imagem fica em cima do card do produto secreto (li.post-{id} do Woo).
-	function getPeekHost() {
-		return root.querySelector('li.Gstore-product-card.post-' + peekProductId)
+	// Esconderijo: o servidor so manda `peek` quando o produto secreto esta
+	// entre os favoritos renderizados (nada disso fica no codigo da pagina).
+	// A imagem fica em cima do card do produto (li.post-{id} do Woo).
+	function updatePeek(peekData) {
+		if (!peekData || typeof peekData !== 'object') return;
+		const peekProductId = String(peekData.productId || '').trim();
+		const peekImageUrl = /^https?:\/\//i.test(String(peekData.imageUrl || '')) ? String(peekData.imageUrl) : '';
+		const peekText = String(peekData.text || '').trim();
+		if (!/^\d+$/.test(peekProductId) || !peekImageUrl) return;
+		const host = root.querySelector('li.Gstore-product-card.post-' + peekProductId)
 			|| root.querySelector('li.post-' + peekProductId);
-	}
-
-	function updatePeek() {
-		if (!peekProductId || !/^\d+$/.test(peekProductId) || !peekImageUrl) return;
-		const host = getPeekHost();
 		if (!host) return;
 		let peek = host.querySelector('.Gstore-favorites-peek');
 
@@ -203,7 +199,7 @@
 			}
 			renderHtml(html);
 			applyFilters();
-			updatePeek();
+			updatePeek(data && data.peek);
 		} catch (e) {
 			renderEmpty();
 		}
