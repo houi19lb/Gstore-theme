@@ -25,21 +25,17 @@
 	const peekImageUrl = /^https?:\/\//i.test(String(peekCfg.imageUrl || '')) ? String(peekCfg.imageUrl) : '';
 	const peekText = String(peekCfg.text || '').trim();
 
+	// A imagem fica em cima do card do produto secreto (li.post-{id} do Woo).
 	function getPeekHost() {
-		return document.querySelector('.Gstore-catalog-header') || root.parentElement;
+		return root.querySelector('li.Gstore-product-card.post-' + peekProductId)
+			|| root.querySelector('li.post-' + peekProductId);
 	}
 
-	function updatePeek(ids) {
-		if (!peekProductId || !peekImageUrl) return;
+	function updatePeek() {
+		if (!peekProductId || !/^\d+$/.test(peekProductId) || !peekImageUrl) return;
 		const host = getPeekHost();
 		if (!host) return;
-		const show = Array.isArray(ids) && ids.map(String).includes(peekProductId);
 		let peek = host.querySelector('.Gstore-favorites-peek');
-
-		if (!show) {
-			if (peek) peek.classList.remove('is-visible');
-			return;
-		}
 
 		if (!peek) {
 			peek = document.createElement('div');
@@ -193,8 +189,6 @@
 			ids = [];
 		}
 
-		updatePeek(ids);
-
 		if (!Array.isArray(ids) || ids.length === 0) {
 			renderEmpty();
 			return;
@@ -209,6 +203,7 @@
 			}
 			renderHtml(html);
 			applyFilters();
+			updatePeek();
 		} catch (e) {
 			renderEmpty();
 		}

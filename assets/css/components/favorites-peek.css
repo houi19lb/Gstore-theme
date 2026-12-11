@@ -1,8 +1,9 @@
 /* Esconderijo nos favoritos (configurado no admin em Loja > Chat).
- * A imagem sobe devagar por tras da linha de baixo do titulo da pagina
- * de favoritos quando o cliente favoritou o produto secreto. */
-.Gstore-catalog-header:has(.Gstore-favorites-peek) {
+ * A imagem sobe devagar por tras da borda de cima do card do produto
+ * secreto, na pagina de favoritos. */
+.Gstore-favorites li.Gstore-product-card:has(.Gstore-favorites-peek) {
 	position: relative;
+	z-index: 3;
 }
 
 .Gstore-favorites-peek {
@@ -11,8 +12,9 @@
 	/* Parte de baixo que continua escondida atras da linha do titulo. */
 	--gstore-favorites-peek-sink: 14px;
 	position: absolute;
-	right: 8px;
-	bottom: 0;
+	left: 50%;
+	bottom: 100%;
+	margin-left: calc(var(--gstore-favorites-peek-width) / -2);
 	width: var(--gstore-favorites-peek-width);
 	height: var(--gstore-favorites-peek-height);
 	pointer-events: none;
@@ -95,12 +97,29 @@
 	.Gstore-favorites-peek {
 		--gstore-favorites-peek-width: 92px;
 		--gstore-favorites-peek-sink: 10px;
-		right: 0;
 	}
 
+	/* Cards estreitos no celular: o balao vai para cima da cabeca. */
 	.Gstore-favorites-peek__bubble {
-		max-width: 130px;
+		top: auto;
+		right: auto;
+		bottom: calc(100% + 8px);
+		left: 50%;
+		width: max-content;
+		max-width: 140px;
+		margin-left: -70px;
 		font-size: 12px;
+		transform-origin: center bottom;
+	}
+
+	.Gstore-favorites-peek__bubble::after {
+		top: auto;
+		right: auto;
+		bottom: -6px;
+		left: 50%;
+		margin-top: 0;
+		margin-left: -5px;
+		transform: rotate(135deg);
 	}
 }
 
